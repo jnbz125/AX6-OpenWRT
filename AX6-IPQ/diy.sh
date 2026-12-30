@@ -89,3 +89,19 @@ grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config || echo 'CONFIG_PACKAGE_l
 
 # 默认 LAN IP 改为 10.10.10.1（root 保持空密码，不设置默认密码）
 sed -i 's/192.168.1.1/10.10.10.1/g' package/base-files/files/bin/config_generate
+
+# smartdns 修复（Actions run 52706940728）：packages feed 的 smartdns 已改为 Rust 版，
+# Makefile 引入 include/rust-package.mk，但本源码树无此文件，编译报 No such file / Error 2。
+# .config 本就未启用 smartdns，故移除该包并强制关闭，避免 defconfig/默认依赖将其拉入编译；
+# 同理移除其它引入 rust-package.mk 的 feed 包（源码树缺该文件时它们同样无法编译）。
+# 不影响 OpenClash 启用、默认 IP 10.10.10.1 与 root 空密码。
+if [ ! -f include/rust-package.mk ]; then
+  grep -rl 'rust-package.mk' feeds/packages feeds/luci --include=Makefile 2>/dev/null | while read -r mk; do
+    echo "removing feed package requiring rust-package.mk: $(dirname "$mk")"
+    rm -rf "$(dirname "$mk")"
+  done
+  find package/feeds -xtype l -delete 2>/dev/null || true
+fi
+rm -rf feeds/packages/net/smartdns package/feeds/packages/smartdns
+rm -rf feeds/luci/applications/luci-app-smartdns package/feeds/luci/luci-app-smartdns
+sed -i -E 's/^CONFIG_PACKAGE_(smartdns|luci-app-smartdns)=y/# CONFIG_PACKAGE_\1 is not set/' .config
