@@ -105,3 +105,29 @@ fi
 rm -rf feeds/packages/net/smartdns package/feeds/packages/smartdns
 rm -rf feeds/luci/applications/luci-app-smartdns package/feeds/luci/luci-app-smartdns
 sed -i -E 's/^CONFIG_PACKAGE_(smartdns|luci-app-smartdns)=y/# CONFIG_PACKAGE_\1 is not set/' .config
+
+# ===== 精简：组网插件全部不要，代理只要 OpenClash =====
+# 删除已克隆的组网/多余代理包源，避免被 defconfig 拉入；含 passwall 包源中的 smartdns
+rm -rf package/openwrt-passwall package/openwrt-passwall-packages package/luci-app-passwall \
+  package/openwrt-passwall-packages/smartdns \
+  package/luci-app-easytier package/easytier package/easytier-noweb \
+  package/luci-app-socat package/socat
+# feeds 中的 smartdns / luci-app-smartdns（引用 rust-package.mk，会拉入 Rust 工具链）
+rm -rf feeds/packages/net/smartdns feeds/luci/applications/luci-app-smartdns
+# 剔除 package/ 下仍引用 rust-package.mk 的包（如 smartdns），防止解析时拉入 Rust
+for mk in $(grep -rl 'rust-package\.mk' package --include=Makefile 2>/dev/null); do rm -rf "$(dirname "$mk")"; done
+# 在 .config 中关闭 passwall 及全部子选项/底层包、组网与多余代理（保留 OpenClash）
+if [ -f .config ]; then
+  sed -i -E 's/^(CONFIG_PACKAGE_(luci-app-passwall[^=]*|sing-box|xray-core|chinadns-ng|geoview|haproxy|luci-app-zerotier|zerotier|luci-app-easytier|easytier[^=]*|luci-app-frpc|frpc|kmod-wireguard|wireguard-tools|luci-proto-wireguard|luci-app-socat|socat|smartdns|luci-app-smartdns|luci-app-ssr-plus[^=]*|shadowsocks[^=]*|trojan[^=]*|v2ray[^=]*|hysteria|tuic-client|naiveproxy|dns2socks|microsocks|ipt2socks|simple-obfs[^=]*))=[ym]$/# \1 is not set/' .config
+  # 确保保留项启用：OpenClash、Argon、dnsmasq-full、ddns-go、UPnP、定时重启
+  for p in luci-app-openclash luci-theme-argon luci-app-argon-config dnsmasq-full ddns-go luci-app-ddns-go luci-app-upnp luci-app-autoreboot; do
+    if grep -q "^# CONFIG_PACKAGE_${p} is not set" .config; then
+      sed -i "s/^# CONFIG_PACKAGE_${p} is not set/CONFIG_PACKAGE_${p}=y/" .config
+    elif ! grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
+      echo "CONFIG_PACKAGE_${p}=y" >> .config
+    fi
+  done
+fi
+# 保留默认 IP 10.10.10.1 与 root 空密码
+sed -i 's/192.168.1.1/10.10.10.1/g' package/base-files/files/bin/config_generate
+sed -i 's|^root:[^:]*:|root::|' package/base-files/files/etc/shadow
