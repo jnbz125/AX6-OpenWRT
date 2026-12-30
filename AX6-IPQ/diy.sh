@@ -81,3 +81,11 @@ chmod +x "$DIY_DIR/frp/patch_enable.sh"
 
 #修改主机名
 #sed -i "s/hostname='ImmortalWrt'/hostname='Redmi-AX6'/g" package/base-files/files/bin/config_generate
+
+# OpenClash（用户选定启用）
+git_sparse_clone master https://github.com/vernesong/OpenClash luci-app-openclash
+sed -i 's/# CONFIG_PACKAGE_luci-app-openclash is not set/CONFIG_PACKAGE_luci-app-openclash=y/' .config
+grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config || echo 'CONFIG_PACKAGE_luci-app-openclash=y' >> .config
+
+# 默认 LAN IP 改为 10.10.10.1（root 保持空密码，不设置默认密码）
+sed -i 's/192.168.1.1/10.10.10.1/g' package/base-files/files/bin/config_generate
