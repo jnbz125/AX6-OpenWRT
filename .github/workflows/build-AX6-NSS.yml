@@ -163,12 +163,12 @@ jobs:
         
     - name: Get Current Date
       run: echo "CURRENT_DATE=$(date '+%Y%m%d%H%M%S')" >> $GITHUB_ENV
-  - name: Upload firmware artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: AX6-NSS-firmware
-      path: upload/*
-          if-no-files-found: error        
+    - name: Upload firmware artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: AX6-NSS-firmware
+        path: upload/*
+        if-no-files-found: error        
     - name: Upload OpenWrt Firmware to Release
       uses: ncipollo/release-action@main
       with:
