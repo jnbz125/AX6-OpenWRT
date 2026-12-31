@@ -164,7 +164,7 @@ jobs:
     - name: Get Current Date
       run: echo "CURRENT_DATE=$(date '+%Y%m%d%H%M%S')" >> $GITHUB_ENV
   - name: Upload firmware artifact
-        uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v4
         with:
           name: AX6-NSS-firmware
           path: upload/*
