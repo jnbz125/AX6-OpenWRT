@@ -177,36 +177,34 @@ jobs:
         allowUpdates: true
         token: ${{ secrets.GITHUB_TOKEN }}
         body: |
-          ## Redmi AX6 · ImmortalWrt (NSS)
-
-          基于 [VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt) 构建，启用 NSS 硬件加速。
-
-          > 首次使用建议 **清空配置全新刷写**（stock 大分区机型）。
-
+          ## Redmi AX6 · ImmortalWrt (NSS) 精简版
+          
+          基于 [VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt) 构建，启用 NSS 硬件加速，目标机型 redmi_ax6-stock（大分区）。
+          
+          > 首次使用建议 **清空配置全新刷写**，刷机前先备份 ART/bdata。
+          
           ### 预装插件
-          - PassWall（Xray + Sing-box）
+          - OpenClash（唯一代理，默认不启用）
           - DDNS-Go
-          - Socat
           - UPnP
-          - KMS
-          - EasyTier
-          - ZeroTier
-          - WireGuard
-          - frpc
-
+          - KMS (vlmcsd)
+          - 定时重启、内存释放
+          - FullCone NAT
+          - Argon 主题
+          
           ### 固件文件
           | 后缀 | 用途 |
           | --- | --- |
           | `.ubi` | 首次刷入 / U-Boot、ubiformat 等写入 NAND |
           | `.bin` | 已在 OpenWrt 上时，网页或 `sysupgrade` 升级用 |
-
+          
           ### 默认登录
           | 项 | 值 |
           | --- | --- |
-          | 地址 | `http://192.168.1.1` |
+          | 地址 | `http://10.10.10.1` |
           | 账户 | `root` |
           | 密码 | 空（首次登录后请自行设置） |
-
+ 
     - name: Delete old releases
       uses: dev-drprasad/delete-older-releases@master
       env:
